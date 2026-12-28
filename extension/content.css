@@ -1,0 +1,591 @@
+/* Ẩn triệt để mọi lớp phủ tối / portal modal toàn màn hình khi tool âm thầm lấy link video Zalo (chống tối/nháy đen màn hình 100%) */
+html.zft-silent-viewer body > div:not(#app):not(#root):not(#zft-root-container),
+html.zft-silent-viewer #image-viewer,
+html.zft-silent-viewer .media-viewer,
+html.zft-silent-viewer .photo-viewer,
+html.zft-silent-viewer [class*="image-viewer"],
+html.zft-silent-viewer [class*="media-viewer"],
+html.zft-silent-viewer [class*="photo-view"],
+html.zft-silent-viewer [class*="video-viewer"],
+html.zft-silent-viewer [class*="zl-modal"],
+html.zft-silent-viewer [class*="modal-overlay"],
+html.zft-silent-viewer [class*="backdrop"],
+html.zft-silent-viewer [class*="lightbox"],
+html.zft-silent-viewer [role="dialog"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Giao diện Zalo Tải Ảnh & Tự Tạo Thư Mục (ZFT) */
+
+:root {
+  --zft-blue: #0068ff;
+  --zft-blue-hover: #0054d1;
+  --zft-blue-soft: #eef5ff;
+  --zft-green: #0ca678;
+  --zft-green-soft: #e6fcf5;
+  --zft-amber: #e67700;
+  --zft-amber-soft: #fff9db;
+  --zft-red: #e03131;
+  --zft-bg: #ffffff;
+  --zft-bg-sub: #f6f8fb;
+  --zft-border: #dce3ee;
+  --zft-text: #172b4d;
+  --zft-text-sub: #5e6c84;
+  --zft-shadow: 0 12px 34px rgba(9, 30, 66, 0.18), 0 2px 8px rgba(9, 30, 66, 0.08);
+}
+
+/* Nút nổi mở bảng công cụ ở góc phải trên khung chat */
+.zft-fab {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #0068ff 0%, #0050c8 100%);
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 104, 255, 0.32);
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.zft-fab:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 104, 255, 0.42);
+}
+
+.zft-fab__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffd43b;
+  color: #0b2545;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* Nút tải nhanh 1 chạm gắn ngay cạnh tin nhắn tên thư mục dưới cụm ảnh */
+.zft-inline-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  margin-bottom: 2px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.zft-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #b8d4ff;
+  background: #eef5ff;
+  color: #0054d1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  box-shadow: 0 1px 3px rgba(0, 104, 255, 0.1);
+}
+
+.zft-inline-btn:hover {
+  background: #0068ff;
+  border-color: #0068ff;
+  color: #ffffff;
+}
+
+.zft-inline-btn.is-done {
+  background: var(--zft-green-soft);
+  border-color: #96f2d7;
+  color: #087f5b;
+}
+
+.zft-inline-btn.is-done:hover {
+  background: #0ca678;
+  border-color: #0ca678;
+  color: #ffffff;
+}
+
+.zft-inline-btn.is-busy {
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* Bảng điều khiển trượt bên phải (Drawer) */
+.zft-drawer {
+  position: fixed;
+  top: 56px;
+  right: 14px;
+  bottom: 14px;
+  width: 410px;
+  max-width: calc(100vw - 28px);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  background: var(--zft-bg);
+  color: var(--zft-text);
+  border: 1px solid var(--zft-border);
+  border-radius: 14px;
+  box-shadow: var(--zft-shadow);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.zft-drawer.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(24px);
+}
+
+.zft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #0068ff 0%, #004fc4 100%);
+  color: #ffffff;
+}
+
+.zft-header__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zft-header__title strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+.zft-header__sub {
+  font-size: 11.5px;
+  opacity: 0.9;
+}
+
+.zft-header__dev {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  letter-spacing: 0.15px;
+}
+
+.zft-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zft-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Khu vực chọn thư mục lưu & tùy chọn */
+.zft-config {
+  padding: 10px 14px;
+  background: var(--zft-bg-sub);
+  border-bottom: 1px solid var(--zft-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zft-folder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #ffffff;
+  border: 1px solid var(--zft-border);
+  border-radius: 9px;
+}
+
+.zft-folder-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.zft-folder-label {
+  font-size: 11px;
+  color: var(--zft-text-sub);
+}
+
+.zft-folder-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--zft-blue);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--zft-border);
+  background: #ffffff;
+  color: var(--zft-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.zft-btn:hover {
+  border-color: #b2c2d8;
+  background: #f0f4fa;
+}
+
+.zft-btn--primary {
+  background: var(--zft-blue);
+  border-color: var(--zft-blue);
+  color: #ffffff;
+}
+
+.zft-btn--primary:hover {
+  background: var(--zft-blue-hover);
+  border-color: var(--zft-blue-hover);
+}
+
+.zft-btn--success {
+  background: var(--zft-green);
+  border-color: var(--zft-green);
+  color: #ffffff;
+}
+
+.zft-btn--success:hover {
+  background: #099268;
+}
+
+.zft-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.zft-options-toggle {
+  font-size: 11.5px;
+  color: var(--zft-blue);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zft-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid var(--zft-border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.zft-options-grid.is-hidden {
+  display: none;
+}
+
+.zft-check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--zft-text);
+}
+
+.zft-check-row input[type="checkbox"] {
+  accent-color: var(--zft-blue);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+.zft-select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zft-select {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--zft-border);
+  font-size: 12px;
+  background: #ffffff;
+  color: var(--zft-text);
+}
+
+/* Thanh công cụ quét tin nhắn */
+.zft-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--zft-border);
+  background: #ffffff;
+}
+
+.zft-toolbar__left,
+.zft-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Thanh trạng thái / tiến trình */
+.zft-status {
+  padding: 6px 14px;
+  font-size: 12px;
+  background: var(--zft-blue-soft);
+  color: #0046b0;
+  border-bottom: 1px solid #d0e3ff;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.zft-status.is-hidden {
+  display: none;
+}
+
+.zft-progress-track {
+  height: 6px;
+  border-radius: 99px;
+  background: #cfe2ff;
+  overflow: hidden;
+}
+
+.zft-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0068ff, #0ca678);
+  transition: width 0.2s ease;
+}
+
+/* Danh sách các cụm thư mục + ảnh */
+.zft-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f9fafc;
+}
+
+.zft-empty {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--zft-text-sub);
+  line-height: 1.5;
+}
+
+.zft-card {
+  background: #ffffff;
+  border: 1px solid var(--zft-border);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zft-card.is-selected {
+  border-color: #9ec5fe;
+  box-shadow: 0 2px 7px rgba(0, 104, 255, 0.07);
+}
+
+.zft-card.is-downloaded {
+  background: #f8fffb;
+  border-color: #b2f2bb;
+}
+
+.zft-card--unpaired {
+  background: var(--zft-amber-soft);
+  border-color: #ffe066;
+}
+
+.zft-card__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.zft-folder-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--zft-border);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zft-text);
+  background: #ffffff;
+}
+
+.zft-folder-input:focus {
+  outline: none;
+  border-color: var(--zft-blue);
+  box-shadow: 0 0 0 2px rgba(0, 104, 255, 0.15);
+}
+
+.zft-count-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--zft-blue-soft);
+  color: var(--zft-blue);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zft-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.zft-thumb {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid var(--zft-border);
+  background: #eef1f6;
+}
+
+.zft-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zft-thumb__hd {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.zft-thumb__video {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  right: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 104, 255, 0.88);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zft-thumb__remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(224, 49, 49, 0.88);
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.zft-thumb:hover .zft-thumb__remove {
+  display: flex;
+}
+
+.zft-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--zft-text-sub);
+}
+
+.zft-tag-done {
+  color: #087f5b;
+  font-weight: 700;
+}
+
+/* Chân bảng: Nút tải tất cả */
+.zft-footer {
+  padding: 10px 14px;
+  background: #ffffff;
+  border-top: 1px solid var(--zft-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zft-footer__main-btn {
+  flex: 1;
+  padding: 9px 14px;
+  font-size: 13px;
+}
