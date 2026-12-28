@@ -1,7 +1,7 @@
 {
-  "version": "1.4.2",
+  "version": "1.5.0",
   "github_repo": "thelong1721-stack/zalo-photo-folder-tool",
   "branch": "main",
-  "changelog": "Phiên bản 1.4.2: Nâng cấp trình khởi chạy 1 chạm nạp Extension TRƯỚC khi mở Zalo (tăng thời gian chờ máy yếu, tự thử lại 3 lần), đảm bảo 100% luôn hiện Tool sau khi đăng nhập Zalo.",
+  "changelog": "Phiên bản 1.5.0: Trình cài đặt đồ họa mới hỗ trợ cài thẳng vào Chrome đang đăng nhập sẵn Zalo Web (không cần quét mã QR lại) + giữ tùy chọn cửa sổ Zalo riêng & App Zalo PC.",
   "updated_at": "2026-12-28"
 }
