@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "github_repo": "thelong1721-stack/zalo-photo-folder-tool",
   "branch": "main",
-  "changelog": "Phiên bản 1.4.0: Thêm giao diện riêng VIP Cafe Sang Trọng nền ẩn ly cà phê bốc khói, ánh vàng champagne kèm lời chúc Anh Trường đẹp trai một ngày làm việc vui vẻ.",
+  "changelog": "Phiên bản 1.4.1: Hiển thị dòng chúc Anh Trường đẹp trai một ngày làm việc vui vẻ trên cả giao diện Xanh Zalo 3D và toàn bộ các giao diện khác.",
   "updated_at": "2026-12-28"
 }
