@@ -118,6 +118,30 @@ html.zft-silent-viewer [role="dialog"] {
   --zft-shadow: 0 12px 34px rgba(76, 29, 149, 0.18), 0 2px 8px rgba(76, 29, 149, 0.08);
 }
 
+#zft-root-container[data-zft-theme="winter-3d"] {
+  --zft-blue: #38bdf8;
+  --zft-blue-hover: #0284c7;
+  --zft-blue-soft: rgba(56, 189, 248, 0.16);
+  --zft-header-grad: linear-gradient(135deg, #0b1d3a 0%, #133b6e 50%, #0ea5e9 100%);
+  --zft-fab-shadow: 0 10px 24px rgba(14, 165, 233, 0.45), 0 3px 0 #075985;
+  --zft-green: #10b981;
+  --zft-green-soft: rgba(16, 185, 129, 0.18);
+  --zft-amber: #fbbf24;
+  --zft-amber-soft: rgba(251, 191, 36, 0.15);
+  --zft-red: #f87171;
+  --zft-bg: rgba(13, 25, 48, 0.94);
+  --zft-bg-sub: rgba(10, 20, 39, 0.88);
+  --zft-list-bg: rgba(8, 16, 33, 0.84);
+  --zft-card-bg: rgba(20, 38, 68, 0.86);
+  --zft-card-done-bg: rgba(14, 54, 52, 0.82);
+  --zft-card-done-border: rgba(52, 211, 153, 0.45);
+  --zft-input-bg: rgba(9, 19, 38, 0.9);
+  --zft-border: rgba(125, 211, 252, 0.24);
+  --zft-text: #f0f9ff;
+  --zft-text-sub: #93c5fd;
+  --zft-shadow: 0 24px 60px rgba(2, 6, 23, 0.65), 0 6px 18px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
 #zft-root-container[data-zft-theme="sunset"] {
   --zft-blue: #ea580c;
   --zft-blue-hover: #c2410c;
@@ -142,7 +166,7 @@ html.zft-silent-viewer [role="dialog"] {
   --zft-shadow: 0 12px 34px rgba(194, 65, 12, 0.16), 0 2px 8px rgba(194, 65, 12, 0.08);
 }
 
-/* Nút nổi mở bảng công cụ ở góc phải trên khung chat */
+/* Nút nổi 3D mở bảng công cụ ở góc phải trên khung chat */
 .zft-fab {
   position: fixed;
   top: 66px;
@@ -151,37 +175,42 @@ html.zft-silent-viewer [role="dialog"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 9px 15px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background: var(--zft-header-grad);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: var(--zft-fab-shadow);
+  box-shadow: var(--zft-fab-shadow), inset 0 1px 1px rgba(255, 255, 255, 0.45);
   user-select: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
 .zft-fab:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(0, 104, 255, 0.42);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 26px rgba(0, 104, 255, 0.44), 0 4px 0 rgba(0, 48, 135, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.zft-fab:active {
+  transform: translateY(1px) scale(0.99);
 }
 
 .zft-fab__badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 21px;
+  height: 21px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #ffd43b;
+  background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%);
   color: #0b2545;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 800;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 /* Nút tải nhanh 1 chạm gắn ngay cạnh tin nhắn tên thư mục dưới cụm ảnh */
@@ -234,13 +263,13 @@ html.zft-silent-viewer [role="dialog"] {
   pointer-events: none;
 }
 
-/* Bảng điều khiển trượt bên phải (Drawer) */
+/* Bảng điều khiển 3D nổi khối (Glassmorphism + Tuyết rơi Canvas) */
 .zft-drawer {
   position: fixed;
-  top: 56px;
+  top: 54px;
   right: 14px;
   bottom: 14px;
-  width: 410px;
+  width: 422px;
   max-width: calc(100vw - 28px);
   z-index: 9999;
   display: flex;
@@ -248,27 +277,65 @@ html.zft-silent-viewer [role="dialog"] {
   background: var(--zft-bg);
   color: var(--zft-text);
   border: 1px solid var(--zft-border);
-  border-radius: 14px;
-  box-shadow: var(--zft-shadow);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(9, 30, 66, 0.28), 0 6px 18px rgba(9, 30, 66, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 13px;
   overflow: hidden;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  perspective: 1000px;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .zft-drawer.is-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(24px);
+  transform: translateX(28px) scale(0.97);
+}
+
+/* Lớp tuyết rơi 3D phủ nhẹ toàn bộ bảng tool (không cản click chuột) */
+.zft-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.3s ease;
+}
+
+.zft-snow-canvas.is-hidden {
+  opacity: 0;
 }
 
 .zft-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
+  padding: 13px 15px;
   background: var(--zft-header-grad);
   color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.zft-header::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  width: 70%;
+  height: 180%;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+.zft-close-btn.is-snow-on {
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 0 10px rgba(186, 230, 253, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .zft-header__actions {
@@ -463,41 +530,55 @@ html.zft-silent-viewer [role="dialog"] {
   justify-content: center;
   gap: 5px;
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--zft-border);
   background: var(--zft-card-bg);
   color: var(--zft-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.14s ease;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08), 0 3px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
   white-space: nowrap;
 }
 
 .zft-btn:hover {
   border-color: var(--zft-blue);
   background: var(--zft-blue-soft);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.08), 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.zft-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 .zft-btn--primary {
-  background: var(--zft-blue);
-  border-color: var(--zft-blue);
+  background: var(--zft-header-grad);
+  border-color: rgba(255, 255, 255, 0.25);
   color: #ffffff;
+  box-shadow: 0 3px 0 rgba(0, 56, 148, 0.38), 0 6px 14px rgba(0, 104, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .zft-btn--primary:hover {
-  background: var(--zft-blue-hover);
-  border-color: var(--zft-blue-hover);
-}
-
-.zft-btn--success {
-  background: var(--zft-green);
-  border-color: var(--zft-green);
+  background: var(--zft-header-grad);
+  filter: brightness(1.06);
+  border-color: rgba(255, 255, 255, 0.4);
   color: #ffffff;
 }
 
+.zft-btn--success {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(4, 120, 87, 0.45), 0 6px 16px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
 .zft-btn--success:hover {
-  background: #099268;
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  filter: brightness(1.06);
+  color: #ffffff;
 }
 
 .zft-btn:disabled {
@@ -631,17 +712,24 @@ html.zft-silent-viewer [role="dialog"] {
 .zft-card {
   background: var(--zft-card-bg);
   border: 1px solid var(--zft-border);
-  border-radius: 10px;
-  padding: 9px 10px;
+  border-radius: 13px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transform-style: preserve-3d;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zft-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.13), 0 3px 8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .zft-card.is-selected {
   border-color: var(--zft-blue);
-  box-shadow: 0 2px 7px rgba(0, 104, 255, 0.08);
+  box-shadow: 0 8px 20px rgba(0, 104, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .zft-card.is-downloaded {
@@ -698,13 +786,20 @@ html.zft-silent-viewer [role="dialog"] {
 
 .zft-thumb {
   position: relative;
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 7px;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  border-radius: 9px;
   overflow: hidden;
   border: 1px solid var(--zft-border);
   background: #eef1f6;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zft-thumb:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.2);
 }
 
 .zft-thumb img {

@@ -71,7 +71,8 @@
       firstLineOnly: true,
       preferFullHd: true,
       includeVideos: true,
-      theme: 'zalo-blue', // 'zalo-blue' | 'dark-pro' | 'emerald' | 'purple' | 'sunset'
+      theme: 'winter-3d', // 'winter-3d' | 'zalo-blue' | 'dark-pro' | 'emerald' | 'purple' | 'sunset'
+      snowEnabled: true,
       duplicateFolderMode: 'merge', // 'merge' | 'new_index'
       scrollPages: 10
     }
@@ -836,8 +837,9 @@
     drawerEl = document.createElement('div');
     drawerEl.className = 'zft-drawer is-hidden';
     drawerEl.setAttribute('data-zft-ui', '1');
-    const appVer = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '1.1.0';
+    const appVer = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '1.3.0';
     drawerEl.innerHTML = `
+      <canvas class="zft-snow-canvas" id="zft-snow-canvas"></canvas>
       <div class="zft-header">
         <div class="zft-header__title">
           <span class="zft-header__dev">Người phát triển tool: Thế Long • v${appVer}</span>
@@ -845,10 +847,11 @@
           <span class="zft-header__sub" id="zft-chat-subtitle">Tự lấy tên viết ngay dưới cụm ảnh làm tên thư mục</span>
         </div>
         <div class="zft-header__actions">
+          <button type="button" class="zft-close-btn is-snow-on" id="zft-btn-snow" title="Bật / Tắt hiệu ứng tuyết rơi 3D">❄️</button>
           <button type="button" class="zft-close-btn" id="zft-btn-update" title="Kiểm tra cập nhật từ GitHub & Nạp lại tool">
             🔄<span class="zft-update-dot" id="zft-update-dot"></span>
           </button>
-          <button type="button" class="zft-close-btn" id="zft-btn-theme" title="Thay đổi giao diện màu sắc">🎨</button>
+          <button type="button" class="zft-close-btn" id="zft-btn-theme" title="Thay đổi giao diện 3D màu sắc">🎨</button>
           <button type="button" class="zft-close-btn" id="zft-btn-close" title="Thu gọn">✕</button>
         </div>
       </div>
@@ -866,13 +869,14 @@
       </div>
 
       <div class="zft-theme-bar is-hidden" id="zft-theme-bar">
-        <span>🎨 Giao diện:</span>
+        <span>🎨 Giao diện 3D:</span>
         <div class="zft-theme-swatches">
-          <button type="button" class="zft-swatch" data-theme="zalo-blue" title="Xanh Zalo (Mặc định)" style="background:linear-gradient(135deg,#0068ff,#004fc4);"></button>
-          <button type="button" class="zft-swatch" data-theme="dark-pro" title="Chế độ Tối (Dark Mode)" style="background:linear-gradient(135deg,#0f172a,#334155);"></button>
-          <button type="button" class="zft-swatch" data-theme="emerald" title="Xanh Ngọc (Emerald)" style="background:linear-gradient(135deg,#10b981,#047857);"></button>
-          <button type="button" class="zft-swatch" data-theme="purple" title="Tím Hiện Đại (Royal)" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);"></button>
-          <button type="button" class="zft-swatch" data-theme="sunset" title="Cam Năng Động (Sunset)" style="background:linear-gradient(135deg,#f97316,#c2410c);"></button>
+          <button type="button" class="zft-swatch" data-theme="winter-3d" title="Mùa Đông 3D Cực Quang (Winter 3D)" style="background:linear-gradient(135deg,#0b1d3a,#0ea5e9);"></button>
+          <button type="button" class="zft-swatch" data-theme="zalo-blue" title="Xanh Zalo 3D (Sáng)" style="background:linear-gradient(135deg,#0068ff,#004fc4);"></button>
+          <button type="button" class="zft-swatch" data-theme="dark-pro" title="Chế độ Tối 3D (Dark Mode)" style="background:linear-gradient(135deg,#0f172a,#334155);"></button>
+          <button type="button" class="zft-swatch" data-theme="emerald" title="Xanh Ngọc 3D (Emerald)" style="background:linear-gradient(135deg,#10b981,#047857);"></button>
+          <button type="button" class="zft-swatch" data-theme="purple" title="Tím Hiện Đại 3D (Royal)" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);"></button>
+          <button type="button" class="zft-swatch" data-theme="sunset" title="Cam Năng Động 3D (Sunset)" style="background:linear-gradient(135deg,#f97316,#c2410c);"></button>
         </div>
       </div>
 
@@ -916,13 +920,14 @@
             </select>
           </div>
           <div class="zft-select-row">
-            <span>Giao diện màu sắc:</span>
+            <span>Giao diện 3D màu sắc:</span>
             <select class="zft-select" id="zft-opt-theme">
-              <option value="zalo-blue">Xanh Zalo (Mặc định)</option>
-              <option value="dark-pro">Tối Chuyên Nghiệp (Dark Mode)</option>
-              <option value="emerald">Xanh Ngọc (Emerald)</option>
-              <option value="purple">Tím Hiện Đại (Royal)</option>
-              <option value="sunset">Cam Năng Động (Sunset)</option>
+              <option value="winter-3d">Mùa Đông 3D Cực Quang</option>
+              <option value="zalo-blue">Xanh Zalo 3D (Sáng)</option>
+              <option value="dark-pro">Tối Chuyên Nghiệp 3D</option>
+              <option value="emerald">Xanh Ngọc 3D (Emerald)</option>
+              <option value="purple">Tím Hiện Đại 3D (Royal)</option>
+              <option value="sunset">Cam Năng Động 3D (Sunset)</option>
             </select>
           </div>
           <div class="zft-select-row">
@@ -972,9 +977,127 @@
     renderFolderBar();
   }
 
+  // ==================== ENGINE TUYẾT RƠI 3D ĐA TẦNG CHIỀU SÂU ====================
+  let snowRafId = null;
+  let snowFlakes = [];
+
+  function initSnowflakes(w, h) {
+    const count = 46;
+    snowFlakes = [];
+    for (let i = 0; i < count; i++) {
+      // z: 0.35 (xa, nhỏ, chậm) -> 1.0 (gần, to, sáng, nhanh hơn)
+      const z = 0.35 + Math.random() * 0.65;
+      snowFlakes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z,
+        r: 1.2 + z * 2.4,
+        speedY: 0.35 + z * 0.95,
+        swayAmp: 0.25 + z * 0.55,
+        swayPhase: Math.random() * Math.PI * 2,
+        swayFreq: 0.012 + Math.random() * 0.015,
+        opacity: 0.35 + z * 0.55
+      });
+    }
+  }
+
+  function stopSnowAnimation() {
+    if (snowRafId) {
+      cancelAnimationFrame(snowRafId);
+      snowRafId = null;
+    }
+  }
+
+  function startSnowAnimation() {
+    stopSnowAnimation();
+    const canvas = document.getElementById('zft-snow-canvas');
+    if (!canvas || !state.isOpen || state.settings.snowEnabled === false) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    function syncSize() {
+      const rect = drawerEl ? drawerEl.getBoundingClientRect() : { width: 420, height: 680 };
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(400, Math.floor(rect.height));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        initSnowflakes(w, h);
+      }
+    }
+
+    syncSize();
+    if (snowFlakes.length === 0) initSnowflakes(canvas.width, canvas.height);
+
+    function frame() {
+      if (!state.isOpen || state.settings.snowEnabled === false) {
+        stopSnowAnimation();
+        return;
+      }
+      if (document.hidden) {
+        snowRafId = requestAnimationFrame(frame);
+        return;
+      }
+      syncSize();
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const isDarkTheme = state.settings.theme === 'dark-pro' || state.settings.theme === 'winter-3d';
+
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const f = snowFlakes[i];
+        f.y += f.speedY;
+        f.swayPhase += f.swayFreq;
+        f.x += Math.sin(f.swayPhase) * f.swayAmp;
+
+        if (f.y > h + 8) {
+          f.y = -8;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 8) f.x = -8;
+        if (f.x < -8) f.x = w + 8;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        if (isDarkTheme) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity.toFixed(2)})`;
+          ctx.shadowColor = 'rgba(186, 230, 253, 0.85)';
+          ctx.shadowBlur = f.r * 2.4;
+        } else {
+          // Trên nền sáng: tuyết trắng viền ánh xanh băng dịu để vẫn nổi lung linh 3D
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, f.opacity + 0.15).toFixed(2)})`;
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.72)';
+          ctx.shadowBlur = f.r * 2.6;
+        }
+        ctx.fill();
+        ctx.restore();
+      }
+
+      snowRafId = requestAnimationFrame(frame);
+    }
+
+    snowRafId = requestAnimationFrame(frame);
+  }
+
+  function applySnowSetting(enabled) {
+    state.settings.snowEnabled = Boolean(enabled);
+    const canvas = document.getElementById('zft-snow-canvas');
+    const btn = document.getElementById('zft-btn-snow');
+    if (canvas) canvas.classList.toggle('is-hidden', !state.settings.snowEnabled);
+    if (btn) btn.classList.toggle('is-snow-on', state.settings.snowEnabled);
+    if (state.settings.snowEnabled && state.isOpen) {
+      startSnowAnimation();
+    } else {
+      stopSnowAnimation();
+    }
+  }
+
   function applyTheme(themeId) {
-    const valid = ['zalo-blue', 'dark-pro', 'emerald', 'purple', 'sunset'];
-    const chosen = valid.includes(themeId) ? themeId : 'zalo-blue';
+    const valid = ['winter-3d', 'zalo-blue', 'dark-pro', 'emerald', 'purple', 'sunset'];
+    const chosen = valid.includes(themeId) ? themeId : 'winter-3d';
     state.settings.theme = chosen;
     const root = document.getElementById('zft-root-container');
     if (root) root.setAttribute('data-zft-theme', chosen);
@@ -1033,6 +1156,10 @@
 
   function bindDrawerEvents() {
     document.getElementById('zft-btn-close').addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('zft-btn-snow').addEventListener('click', () => {
+      applySnowSetting(!state.settings.snowEnabled);
+      persistSettings();
+    });
     document.getElementById('zft-btn-update').addEventListener('click', () => runGithubUpdateCheck(true));
     document.getElementById('zft-btn-update-hide').addEventListener('click', () => {
       const bar = document.getElementById('zft-update-bar');
@@ -1156,7 +1283,8 @@
     if (dp) dp.value = state.settings.duplicateFolderMode || 'merge';
     if (sm) sm.value = state.settings.saveMode || 'picker';
     if (pg) pg.value = String(state.settings.scrollPages || 10);
-    applyTheme(state.settings.theme || 'zalo-blue');
+    applyTheme(state.settings.theme || 'winter-3d');
+    applySnowSetting(state.settings.snowEnabled !== false);
   }
 
   function renderFolderBar() {
@@ -1213,10 +1341,13 @@
     if (state.isOpen) {
       scanVisibleMessages(false);
       renderDrawerContent();
+      if (state.settings.snowEnabled !== false) startSnowAnimation();
       if (!checkedUpdateOnce) {
         checkedUpdateOnce = true;
         runGithubUpdateCheck(false);
       }
+    } else {
+      stopSnowAnimation();
     }
   }
 

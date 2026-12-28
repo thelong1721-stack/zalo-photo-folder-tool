@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "github_repo": "thelong1721-stack/zalo-photo-folder-tool",
   "branch": "main",
-  "changelog": "Phiên bản 1.2.0: Thêm nút Kiểm tra & Cập nhật GitHub + Nạp lại Tool 1 chạm ngay trên thanh tiêu đề bảng tool.",
+  "changelog": "Phiên bản 1.3.0: Giao diện 3D nổi khối chuyên nghiệp (Glassmorphism), hiệu ứng tuyết rơi 3D đa tầng chiều sâu kèm nút bật/tắt ❄️ và theme Mùa Đông 3D Cực Quang.",
   "updated_at": "2026-12-28"
 }
