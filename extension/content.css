@@ -118,6 +118,64 @@ html.zft-silent-viewer [role="dialog"] {
   --zft-shadow: 0 12px 34px rgba(76, 29, 149, 0.18), 0 2px 8px rgba(76, 29, 149, 0.08);
 }
 
+#zft-root-container[data-zft-theme="vip-cafe"] {
+  --zft-blue: #d4a359;
+  --zft-blue-hover: #b8843b;
+  --zft-blue-soft: rgba(212, 163, 89, 0.16);
+  --zft-header-grad: linear-gradient(135deg, #2b1a12 0%, #4a2c1d 52%, #8a5a30 100%);
+  --zft-fab-shadow: 0 10px 26px rgba(138, 90, 48, 0.45), 0 3px 0 #1f120b;
+  --zft-green: #22c55e;
+  --zft-green-soft: rgba(34, 197, 94, 0.16);
+  --zft-amber: #f3d08b;
+  --zft-amber-soft: rgba(243, 208, 139, 0.14);
+  --zft-red: #f87171;
+  --zft-bg: rgba(25, 16, 12, 0.95);
+  --zft-bg-sub: rgba(33, 21, 15, 0.9);
+  --zft-list-bg: rgba(21, 13, 10, 0.86);
+  --zft-card-bg: rgba(42, 28, 20, 0.82);
+  --zft-card-done-bg: rgba(26, 46, 36, 0.8);
+  --zft-card-done-border: rgba(212, 163, 89, 0.45);
+  --zft-input-bg: rgba(20, 12, 9, 0.92);
+  --zft-border: rgba(212, 163, 89, 0.28);
+  --zft-text: #fdf6ec;
+  --zft-text-sub: #d7b892;
+  --zft-shadow: 0 24px 60px rgba(10, 5, 2, 0.72), 0 6px 20px rgba(212, 163, 89, 0.2), inset 0 1px 0 rgba(243, 208, 139, 0.28);
+}
+
+/* Nền ẩn ly cà phê bốc khói sang trọng dành riêng cho giao diện VIP Cafe */
+#zft-root-container[data-zft-theme="vip-cafe"] .zft-list {
+  background-color: #160e0a;
+  background-image:
+    radial-gradient(circle at 80% 18%, rgba(212, 163, 89, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 18% 85%, rgba(138, 90, 48, 0.18) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none'%3E%3Cg opacity='0.14' stroke='%23f3d08b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M124 92c-10-16 10-28 0-46'/%3E%3Cpath d='M156 84c-10-18 10-32 0-50'/%3E%3Cpath d='M188 92c-10-16 10-28 0-46'/%3E%3Cpath d='M78 124h142v68c0 39-31 70-71 70s-71-31-71-70v-68z' fill='%23d4a359' fill-opacity='0.18'/%3E%3Cpath d='M220 142h24c19 0 34 15 34 34s-15 34-34 34h-24'/%3E%3Cpath d='M60 274h184c-14 14-36 22-92 22s-78-8-92-22z' fill='%23d4a359' fill-opacity='0.22'/%3E%3Cellipse cx='149' cy='124' rx='71' ry='11' fill='%23f3d08b' fill-opacity='0.25'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center 58%;
+  background-size: 270px 270px;
+}
+
+/* Dải lời chúc sang trọng ánh vàng champagne cho giao diện VIP Cafe */
+.zft-vip-greeting {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, rgba(43, 26, 18, 0.96) 0%, rgba(92, 58, 30, 0.95) 50%, rgba(43, 26, 18, 0.96) 100%);
+  border-bottom: 1px solid rgba(243, 208, 139, 0.35);
+  color: #fce7b2;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.22);
+}
+
+#zft-root-container[data-zft-theme="vip-cafe"] .zft-vip-greeting {
+  display: flex;
+}
+
 #zft-root-container[data-zft-theme="winter-3d"] {
   --zft-blue: #38bdf8;
   --zft-blue-hover: #0284c7;

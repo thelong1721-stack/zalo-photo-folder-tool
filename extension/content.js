@@ -71,7 +71,7 @@
       firstLineOnly: true,
       preferFullHd: true,
       includeVideos: true,
-      theme: 'winter-3d', // 'winter-3d' | 'zalo-blue' | 'dark-pro' | 'emerald' | 'purple' | 'sunset'
+      theme: 'vip-cafe', // 'vip-cafe' | 'winter-3d' | 'zalo-blue' | 'dark-pro' | 'emerald' | 'purple' | 'sunset'
       snowEnabled: true,
       duplicateFolderMode: 'merge', // 'merge' | 'new_index'
       scrollPages: 10
@@ -856,6 +856,12 @@
         </div>
       </div>
 
+      <div class="zft-vip-greeting" id="zft-vip-greeting">
+        <span>☕</span>
+        <span>Chúc Anh Trường đẹp trai một ngày làm việc vui vẻ</span>
+        <span>✨</span>
+      </div>
+
       <div class="zft-update-bar is-hidden" id="zft-update-bar">
         <div class="zft-update-bar__row">
           <strong id="zft-update-title">Đang kiểm tra bản mới từ GitHub...</strong>
@@ -871,6 +877,7 @@
       <div class="zft-theme-bar is-hidden" id="zft-theme-bar">
         <span>🎨 Giao diện 3D:</span>
         <div class="zft-theme-swatches">
+          <button type="button" class="zft-swatch" data-theme="vip-cafe" title="☕ VIP Cafe Sang Trọng (Anh Trường)" style="background:linear-gradient(135deg,#3b2316,#d4a359);"></button>
           <button type="button" class="zft-swatch" data-theme="winter-3d" title="Mùa Đông 3D Cực Quang (Winter 3D)" style="background:linear-gradient(135deg,#0b1d3a,#0ea5e9);"></button>
           <button type="button" class="zft-swatch" data-theme="zalo-blue" title="Xanh Zalo 3D (Sáng)" style="background:linear-gradient(135deg,#0068ff,#004fc4);"></button>
           <button type="button" class="zft-swatch" data-theme="dark-pro" title="Chế độ Tối 3D (Dark Mode)" style="background:linear-gradient(135deg,#0f172a,#334155);"></button>
@@ -922,7 +929,8 @@
           <div class="zft-select-row">
             <span>Giao diện 3D màu sắc:</span>
             <select class="zft-select" id="zft-opt-theme">
-              <option value="winter-3d">Mùa Đông 3D Cực Quang</option>
+              <option value="vip-cafe">☕ VIP Cafe Sang Trọng (Anh Trường)</option>
+              <option value="winter-3d">❄️ Mùa Đông 3D Cực Quang</option>
               <option value="zalo-blue">Xanh Zalo 3D (Sáng)</option>
               <option value="dark-pro">Tối Chuyên Nghiệp 3D</option>
               <option value="emerald">Xanh Ngọc 3D (Emerald)</option>
@@ -1044,6 +1052,7 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
+      const isVipCafe = state.settings.theme === 'vip-cafe';
       const isDarkTheme = state.settings.theme === 'dark-pro' || state.settings.theme === 'winter-3d';
 
       for (let i = 0; i < snowFlakes.length; i++) {
@@ -1062,7 +1071,12 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        if (isDarkTheme) {
+        if (isVipCafe) {
+          // Hạt tuyết ánh kem vàng champagne lung linh cực sang trọng trên nền Cafe
+          ctx.fillStyle = `rgba(255, 244, 214, ${f.opacity.toFixed(2)})`;
+          ctx.shadowColor = 'rgba(212, 163, 89, 0.9)';
+          ctx.shadowBlur = f.r * 2.6;
+        } else if (isDarkTheme) {
           ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity.toFixed(2)})`;
           ctx.shadowColor = 'rgba(186, 230, 253, 0.85)';
           ctx.shadowBlur = f.r * 2.4;
@@ -1096,8 +1110,8 @@
   }
 
   function applyTheme(themeId) {
-    const valid = ['winter-3d', 'zalo-blue', 'dark-pro', 'emerald', 'purple', 'sunset'];
-    const chosen = valid.includes(themeId) ? themeId : 'winter-3d';
+    const valid = ['vip-cafe', 'winter-3d', 'zalo-blue', 'dark-pro', 'emerald', 'purple', 'sunset'];
+    const chosen = valid.includes(themeId) ? themeId : 'vip-cafe';
     state.settings.theme = chosen;
     const root = document.getElementById('zft-root-container');
     if (root) root.setAttribute('data-zft-theme', chosen);
