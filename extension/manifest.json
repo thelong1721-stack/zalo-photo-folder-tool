@@ -3,7 +3,7 @@
   "name": "Zalo Tải Ảnh & Tự Tạo Thư Mục",
   "short_name": "Zalo Folder Photo",
   "author": "Thế Long",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tự động ghép cụm ảnh trong tin nhắn Zalo với tên viết ngay bên dưới ảnh, tự tạo thư mục đúng tên và tải ảnh gốc HD vào thư mục đó.",
   "permissions": [
     "downloads",

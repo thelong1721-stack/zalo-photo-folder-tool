@@ -71,6 +71,7 @@
       firstLineOnly: true,
       preferFullHd: true,
       includeVideos: true,
+      theme: 'zalo-blue', // 'zalo-blue' | 'dark-pro' | 'emerald' | 'purple' | 'sunset'
       duplicateFolderMode: 'merge', // 'merge' | 'new_index'
       scrollPages: 10
     }
@@ -817,6 +818,7 @@
     const container = document.createElement('div');
     container.id = 'zft-root-container';
     container.setAttribute('data-zft-ui', '1');
+    container.setAttribute('data-zft-theme', state.settings.theme || 'zalo-blue');
 
     // Nút nổi mở nhanh
     fabEl = document.createElement('button');
@@ -834,7 +836,7 @@
     drawerEl = document.createElement('div');
     drawerEl.className = 'zft-drawer is-hidden';
     drawerEl.setAttribute('data-zft-ui', '1');
-    const appVer = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '1.0.0';
+    const appVer = (chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '1.1.0';
     drawerEl.innerHTML = `
       <div class="zft-header">
         <div class="zft-header__title">
@@ -842,7 +844,21 @@
           <strong>🗂️ Tải Ảnh Zalo Xếp Thư Mục</strong>
           <span class="zft-header__sub" id="zft-chat-subtitle">Tự lấy tên viết ngay dưới cụm ảnh làm tên thư mục</span>
         </div>
-        <button type="button" class="zft-close-btn" id="zft-btn-close" title="Thu gọn">✕</button>
+        <div class="zft-header__actions">
+          <button type="button" class="zft-close-btn" id="zft-btn-theme" title="Thay đổi giao diện màu sắc">🎨</button>
+          <button type="button" class="zft-close-btn" id="zft-btn-close" title="Thu gọn">✕</button>
+        </div>
+      </div>
+
+      <div class="zft-theme-bar is-hidden" id="zft-theme-bar">
+        <span>🎨 Giao diện:</span>
+        <div class="zft-theme-swatches">
+          <button type="button" class="zft-swatch" data-theme="zalo-blue" title="Xanh Zalo (Mặc định)" style="background:linear-gradient(135deg,#0068ff,#004fc4);"></button>
+          <button type="button" class="zft-swatch" data-theme="dark-pro" title="Chế độ Tối (Dark Mode)" style="background:linear-gradient(135deg,#0f172a,#334155);"></button>
+          <button type="button" class="zft-swatch" data-theme="emerald" title="Xanh Ngọc (Emerald)" style="background:linear-gradient(135deg,#10b981,#047857);"></button>
+          <button type="button" class="zft-swatch" data-theme="purple" title="Tím Hiện Đại (Royal)" style="background:linear-gradient(135deg,#7c3aed,#4c1d95);"></button>
+          <button type="button" class="zft-swatch" data-theme="sunset" title="Cam Năng Động (Sunset)" style="background:linear-gradient(135deg,#f97316,#c2410c);"></button>
+        </div>
       </div>
 
       <div class="zft-config">
@@ -882,6 +898,16 @@
             <select class="zft-select" id="zft-opt-dup">
               <option value="merge">Gộp vào & chống trùng ảnh cũ</option>
               <option value="new_index">Tạo thư mục mới (330-14 (2))</option>
+            </select>
+          </div>
+          <div class="zft-select-row">
+            <span>Giao diện màu sắc:</span>
+            <select class="zft-select" id="zft-opt-theme">
+              <option value="zalo-blue">Xanh Zalo (Mặc định)</option>
+              <option value="dark-pro">Tối Chuyên Nghiệp (Dark Mode)</option>
+              <option value="emerald">Xanh Ngọc (Emerald)</option>
+              <option value="purple">Tím Hiện Đại (Royal)</option>
+              <option value="sunset">Cam Năng Động (Sunset)</option>
             </select>
           </div>
           <div class="zft-select-row">
@@ -931,8 +957,35 @@
     renderFolderBar();
   }
 
+  function applyTheme(themeId) {
+    const valid = ['zalo-blue', 'dark-pro', 'emerald', 'purple', 'sunset'];
+    const chosen = valid.includes(themeId) ? themeId : 'zalo-blue';
+    state.settings.theme = chosen;
+    const root = document.getElementById('zft-root-container');
+    if (root) root.setAttribute('data-zft-theme', chosen);
+    const sel = document.getElementById('zft-opt-theme');
+    if (sel) sel.value = chosen;
+    document.querySelectorAll('.zft-swatch').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-theme') === chosen);
+    });
+  }
+
   function bindDrawerEvents() {
     document.getElementById('zft-btn-close').addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('zft-btn-theme').addEventListener('click', () => {
+      const bar = document.getElementById('zft-theme-bar');
+      if (bar) bar.classList.toggle('is-hidden');
+    });
+    document.querySelectorAll('.zft-swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.getAttribute('data-theme'));
+        persistSettings();
+      });
+    });
+    document.getElementById('zft-opt-theme').addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+      persistSettings();
+    });
     document.getElementById('zft-btn-pick-dir').addEventListener('click', () => pickRootDirectory());
 
     document.getElementById('zft-toggle-options').addEventListener('click', () => {
@@ -1018,6 +1071,7 @@
     if (dp) dp.value = state.settings.duplicateFolderMode || 'merge';
     if (sm) sm.value = state.settings.saveMode || 'picker';
     if (pg) pg.value = String(state.settings.scrollPages || 10);
+    applyTheme(state.settings.theme || 'zalo-blue');
   }
 
   function renderFolderBar() {

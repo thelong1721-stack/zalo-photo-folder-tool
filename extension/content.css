@@ -21,10 +21,13 @@ html.zft-silent-viewer [role="dialog"] {
 
 /* Giao diện Zalo Tải Ảnh & Tự Tạo Thư Mục (ZFT) */
 
-:root {
+:root,
+#zft-root-container[data-zft-theme="zalo-blue"] {
   --zft-blue: #0068ff;
   --zft-blue-hover: #0054d1;
   --zft-blue-soft: #eef5ff;
+  --zft-header-grad: linear-gradient(135deg, #0068ff 0%, #004fc4 100%);
+  --zft-fab-shadow: 0 6px 18px rgba(0, 104, 255, 0.32);
   --zft-green: #0ca678;
   --zft-green-soft: #e6fcf5;
   --zft-amber: #e67700;
@@ -32,10 +35,111 @@ html.zft-silent-viewer [role="dialog"] {
   --zft-red: #e03131;
   --zft-bg: #ffffff;
   --zft-bg-sub: #f6f8fb;
+  --zft-list-bg: #f9fafc;
+  --zft-card-bg: #ffffff;
+  --zft-card-done-bg: #f8fffb;
+  --zft-card-done-border: #b2f2bb;
+  --zft-input-bg: #ffffff;
   --zft-border: #dce3ee;
   --zft-text: #172b4d;
   --zft-text-sub: #5e6c84;
   --zft-shadow: 0 12px 34px rgba(9, 30, 66, 0.18), 0 2px 8px rgba(9, 30, 66, 0.08);
+}
+
+#zft-root-container[data-zft-theme="dark-pro"] {
+  --zft-blue: #3b82f6;
+  --zft-blue-hover: #2563eb;
+  --zft-blue-soft: #1e293b;
+  --zft-header-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --zft-fab-shadow: 0 6px 18px rgba(15, 23, 42, 0.55);
+  --zft-green: #10b981;
+  --zft-green-soft: #064e3b;
+  --zft-amber: #f59e0b;
+  --zft-amber-soft: #2e2412;
+  --zft-red: #ef4444;
+  --zft-bg: #161b22;
+  --zft-bg-sub: #0d1117;
+  --zft-list-bg: #0f141b;
+  --zft-card-bg: #1c232d;
+  --zft-card-done-bg: #122620;
+  --zft-card-done-border: #1e6b52;
+  --zft-input-bg: #0d1117;
+  --zft-border: #30363d;
+  --zft-text: #e6edf3;
+  --zft-text-sub: #9198a1;
+  --zft-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+#zft-root-container[data-zft-theme="emerald"] {
+  --zft-blue: #059669;
+  --zft-blue-hover: #047857;
+  --zft-blue-soft: #ecfdf5;
+  --zft-header-grad: linear-gradient(135deg, #059669 0%, #047857 100%);
+  --zft-fab-shadow: 0 6px 18px rgba(5, 150, 105, 0.34);
+  --zft-green: #0d9488;
+  --zft-green-soft: #e6fcf5;
+  --zft-amber: #d97706;
+  --zft-amber-soft: #fffbeb;
+  --zft-red: #dc2626;
+  --zft-bg: #ffffff;
+  --zft-bg-sub: #f2fbf7;
+  --zft-list-bg: #f6fcf9;
+  --zft-card-bg: #ffffff;
+  --zft-card-done-bg: #f0fdf4;
+  --zft-card-done-border: #86efac;
+  --zft-input-bg: #ffffff;
+  --zft-border: #cde9dc;
+  --zft-text: #064e3b;
+  --zft-text-sub: #4b7265;
+  --zft-shadow: 0 12px 34px rgba(6, 78, 59, 0.16), 0 2px 8px rgba(6, 78, 59, 0.08);
+}
+
+#zft-root-container[data-zft-theme="purple"] {
+  --zft-blue: #7c3aed;
+  --zft-blue-hover: #6d28d9;
+  --zft-blue-soft: #f5f3ff;
+  --zft-header-grad: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+  --zft-fab-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  --zft-green: #0ca678;
+  --zft-green-soft: #e6fcf5;
+  --zft-amber: #d97706;
+  --zft-amber-soft: #fffbeb;
+  --zft-red: #e03131;
+  --zft-bg: #ffffff;
+  --zft-bg-sub: #f8f6ff;
+  --zft-list-bg: #faf8ff;
+  --zft-card-bg: #ffffff;
+  --zft-card-done-bg: #f4fdf8;
+  --zft-card-done-border: #a7f3d0;
+  --zft-input-bg: #ffffff;
+  --zft-border: #ddd6fe;
+  --zft-text: #2e1065;
+  --zft-text-sub: #6b5b95;
+  --zft-shadow: 0 12px 34px rgba(76, 29, 149, 0.18), 0 2px 8px rgba(76, 29, 149, 0.08);
+}
+
+#zft-root-container[data-zft-theme="sunset"] {
+  --zft-blue: #ea580c;
+  --zft-blue-hover: #c2410c;
+  --zft-blue-soft: #fff7ed;
+  --zft-header-grad: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+  --zft-fab-shadow: 0 6px 18px rgba(234, 88, 12, 0.34);
+  --zft-green: #0ca678;
+  --zft-green-soft: #e6fcf5;
+  --zft-amber: #b45309;
+  --zft-amber-soft: #fef3c7;
+  --zft-red: #dc2626;
+  --zft-bg: #ffffff;
+  --zft-bg-sub: #fffaf5;
+  --zft-list-bg: #fffdfb;
+  --zft-card-bg: #ffffff;
+  --zft-card-done-bg: #f4fdf8;
+  --zft-card-done-border: #a7f3d0;
+  --zft-input-bg: #ffffff;
+  --zft-border: #fed7aa;
+  --zft-text: #431407;
+  --zft-text-sub: #9a3412;
+  --zft-shadow: 0 12px 34px rgba(194, 65, 12, 0.16), 0 2px 8px rgba(194, 65, 12, 0.08);
 }
 
 /* Nút nổi mở bảng công cụ ở góc phải trên khung chat */
@@ -50,13 +154,13 @@ html.zft-silent-viewer [role="dialog"] {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #0068ff 0%, #0050c8 100%);
+  background: var(--zft-header-grad);
   color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 104, 255, 0.32);
+  box-shadow: var(--zft-fab-shadow);
   user-select: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
@@ -163,8 +267,56 @@ html.zft-silent-viewer [role="dialog"] {
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: linear-gradient(135deg, #0068ff 0%, #004fc4 100%);
+  background: var(--zft-header-grad);
   color: #ffffff;
+}
+
+.zft-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zft-theme-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--zft-bg-sub);
+  border-bottom: 1px solid var(--zft-border);
+  font-size: 11.5px;
+  color: var(--zft-text-sub);
+}
+
+.zft-theme-bar.is-hidden {
+  display: none;
+}
+
+.zft-theme-swatches {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.zft-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.zft-swatch:hover {
+  transform: scale(1.12);
+}
+
+.zft-swatch.is-active {
+  border-color: var(--zft-text);
+  transform: scale(1.14);
 }
 
 .zft-header__title {
@@ -226,7 +378,7 @@ html.zft-silent-viewer [role="dialog"] {
   justify-content: space-between;
   gap: 8px;
   padding: 7px 10px;
-  background: #ffffff;
+  background: var(--zft-card-bg);
   border: 1px solid var(--zft-border);
   border-radius: 9px;
 }
@@ -258,7 +410,7 @@ html.zft-silent-viewer [role="dialog"] {
   padding: 6px 11px;
   border-radius: 8px;
   border: 1px solid var(--zft-border);
-  background: #ffffff;
+  background: var(--zft-card-bg);
   color: var(--zft-text);
   font-size: 12px;
   font-weight: 600;
@@ -268,8 +420,8 @@ html.zft-silent-viewer [role="dialog"] {
 }
 
 .zft-btn:hover {
-  border-color: #b2c2d8;
-  background: #f0f4fa;
+  border-color: var(--zft-blue);
+  background: var(--zft-blue-soft);
 }
 
 .zft-btn--primary {
@@ -314,7 +466,7 @@ html.zft-silent-viewer [role="dialog"] {
   flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
-  background: #ffffff;
+  background: var(--zft-card-bg);
   border: 1px solid var(--zft-border);
   border-radius: 8px;
   font-size: 12px;
@@ -351,7 +503,7 @@ html.zft-silent-viewer [role="dialog"] {
   border-radius: 6px;
   border: 1px solid var(--zft-border);
   font-size: 12px;
-  background: #ffffff;
+  background: var(--zft-input-bg);
   color: var(--zft-text);
 }
 
@@ -363,7 +515,7 @@ html.zft-silent-viewer [role="dialog"] {
   gap: 6px;
   padding: 8px 14px;
   border-bottom: 1px solid var(--zft-border);
-  background: #ffffff;
+  background: var(--zft-bg);
 }
 
 .zft-toolbar__left,
@@ -411,7 +563,7 @@ html.zft-silent-viewer [role="dialog"] {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: #f9fafc;
+  background: var(--zft-list-bg);
 }
 
 .zft-empty {
@@ -422,7 +574,7 @@ html.zft-silent-viewer [role="dialog"] {
 }
 
 .zft-card {
-  background: #ffffff;
+  background: var(--zft-card-bg);
   border: 1px solid var(--zft-border);
   border-radius: 10px;
   padding: 9px 10px;
@@ -433,13 +585,13 @@ html.zft-silent-viewer [role="dialog"] {
 }
 
 .zft-card.is-selected {
-  border-color: #9ec5fe;
-  box-shadow: 0 2px 7px rgba(0, 104, 255, 0.07);
+  border-color: var(--zft-blue);
+  box-shadow: 0 2px 7px rgba(0, 104, 255, 0.08);
 }
 
 .zft-card.is-downloaded {
-  background: #f8fffb;
-  border-color: #b2f2bb;
+  background: var(--zft-card-done-bg);
+  border-color: var(--zft-card-done-border);
 }
 
 .zft-card--unpaired {
@@ -462,7 +614,7 @@ html.zft-silent-viewer [role="dialog"] {
   font-size: 13px;
   font-weight: 700;
   color: var(--zft-text);
-  background: #ffffff;
+  background: var(--zft-input-bg);
 }
 
 .zft-folder-input:focus {
@@ -576,7 +728,7 @@ html.zft-silent-viewer [role="dialog"] {
 /* Chân bảng: Nút tải tất cả */
 .zft-footer {
   padding: 10px 14px;
-  background: #ffffff;
+  background: var(--zft-bg);
   border-top: 1px solid var(--zft-border);
   display: flex;
   align-items: center;

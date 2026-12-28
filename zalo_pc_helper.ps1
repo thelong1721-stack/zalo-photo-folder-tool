@@ -20,12 +20,20 @@ $script:AutoClipEnabled = $true
 $script:LastClipText = ''
 $script:KnownFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
 $script:MovedCount = 0
+$script:ThemeIndex = 0
+$script:Themes = @(
+    @{ Name = 'Sáng'; Bg = [System.Drawing.Color]::White; Text = [System.Drawing.Color]::FromArgb(23,43,77); Sub = [System.Drawing.Color]::FromArgb(95,110,130); Accent = [System.Drawing.Color]::FromArgb(0,104,255); StatusBg = [System.Drawing.Color]::FromArgb(238,245,255); InputBg = [System.Drawing.Color]::White },
+    @{ Name = 'Tối'; Bg = [System.Drawing.Color]::FromArgb(22,27,34); Text = [System.Drawing.Color]::FromArgb(230,237,243); Sub = [System.Drawing.Color]::FromArgb(145,152,161); Accent = [System.Drawing.Color]::FromArgb(88,166,255); StatusBg = [System.Drawing.Color]::FromArgb(30,41,59); InputBg = [System.Drawing.Color]::FromArgb(13,17,23) },
+    @{ Name = 'Ngọc'; Bg = [System.Drawing.Color]::FromArgb(242,251,247); Text = [System.Drawing.Color]::FromArgb(6,78,59); Sub = [System.Drawing.Color]::FromArgb(75,114,101); Accent = [System.Drawing.Color]::FromArgb(5,150,105); StatusBg = [System.Drawing.Color]::FromArgb(209,250,229); InputBg = [System.Drawing.Color]::White },
+    @{ Name = 'Tím'; Bg = [System.Drawing.Color]::FromArgb(248,246,255); Text = [System.Drawing.Color]::FromArgb(46,16,101); Sub = [System.Drawing.Color]::FromArgb(107,91,149); Accent = [System.Drawing.Color]::FromArgb(124,58,237); StatusBg = [System.Drawing.Color]::FromArgb(237,233,254); InputBg = [System.Drawing.Color]::White }
+)
 
 if (Test-Path $script:ConfigPath) {
     try {
         $cfg = Get-Content $script:ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($cfg.TargetRoot) { $script:TargetRoot = $cfg.TargetRoot }
         if ($cfg.WatchDir -and (Test-Path $cfg.WatchDir)) { $script:WatchDir = $cfg.WatchDir }
+        if ($null -ne $cfg.ThemeIndex) { $script:ThemeIndex = [int]$cfg.ThemeIndex % $script:Themes.Count }
     } catch {}
 }
 
@@ -33,7 +41,7 @@ function Save-Config {
     try {
         $dir = Split-Path $script:ConfigPath -Parent
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-        @{ TargetRoot = $script:TargetRoot; WatchDir = $script:WatchDir } | ConvertTo-Json | Set-Content -Path $script:ConfigPath -Encoding UTF8
+        @{ TargetRoot = $script:TargetRoot; WatchDir = $script:WatchDir; ThemeIndex = $script:ThemeIndex } | ConvertTo-Json | Set-Content -Path $script:ConfigPath -Encoding UTF8
     } catch {}
 }
 
@@ -184,9 +192,9 @@ $lblStatus.Padding = New-Object System.Windows.Forms.Padding(6, 5, 6, 5)
 $form.Controls.Add($lblStatus)
 
 $btnOpenOut = New-Object System.Windows.Forms.Button
-$btnOpenOut.Text = 'Mở thư mục đã lưu'
+$btnOpenOut.Text = 'Mở thư mục lưu'
 $btnOpenOut.Location = New-Object System.Drawing.Point(12, 224)
-$btnOpenOut.Size = New-Object System.Drawing.Size(165, 28)
+$btnOpenOut.Size = New-Object System.Drawing.Size(112, 28)
 $btnOpenOut.Add_Click({
     if (-not (Test-Path $script:TargetRoot)) { New-Item -ItemType Directory -Path $script:TargetRoot -Force | Out-Null }
     Start-Process explorer.exe -ArgumentList "`"$($script:TargetRoot)`""
@@ -194,15 +202,44 @@ $btnOpenOut.Add_Click({
 $form.Controls.Add($btnOpenOut)
 
 $btnOpenZalo = New-Object System.Windows.Forms.Button
-$btnOpenZalo.Text = 'Mở App Zalo PC'
-$btnOpenZalo.Location = New-Object System.Drawing.Point(186, 224)
-$btnOpenZalo.Size = New-Object System.Drawing.Size(165, 28)
+$btnOpenZalo.Text = 'Mở Zalo PC'
+$btnOpenZalo.Location = New-Object System.Drawing.Point(129, 224)
+$btnOpenZalo.Size = New-Object System.Drawing.Size(102, 28)
 $btnOpenZalo.Add_Click({
     $zaloExe = Join-Path $env:LOCALAPPDATA 'Programs\Zalo\Zalo.exe'
     if (Test-Path $zaloExe) { Start-Process $zaloExe }
     else { [System.Windows.Forms.MessageBox]::Show('Chưa thấy App Zalo PC cài tại máy này.', 'Thông báo') }
 })
 $form.Controls.Add($btnOpenZalo)
+
+$btnTheme = New-Object System.Windows.Forms.Button
+$btnTheme.Text = 'Giao diện: Sáng'
+$btnTheme.Location = New-Object System.Drawing.Point(236, 224)
+$btnTheme.Size = New-Object System.Drawing.Size(115, 28)
+$form.Controls.Add($btnTheme)
+
+function Apply-PcTheme {
+    $t = $script:Themes[$script:ThemeIndex]
+    $form.BackColor = $t.Bg
+    $lblDev.ForeColor = $t.Sub
+    $lblHeader.ForeColor = $t.Accent
+    $lblFolder.ForeColor = $t.Text
+    $chkClip.ForeColor = $t.Text
+    $lblOut.ForeColor = $t.Text
+    $lblWatch.ForeColor = $t.Sub
+    $txtFolder.BackColor = $t.InputBg
+    $txtFolder.ForeColor = $t.Text
+    $lblStatus.BackColor = $t.StatusBg
+    $lblStatus.ForeColor = $t.Accent
+    $btnTheme.Text = "Giao diện: $($t.Name)"
+}
+
+$btnTheme.Add_Click({
+    $script:ThemeIndex = ($script:ThemeIndex + 1) % $script:Themes.Count
+    Apply-PcTheme
+    Save-Config
+})
+Apply-PcTheme
 
 # ==================== BỘ THEO DÕI CLIPBOARD & FILE MỚI TẢI TỪ ZALO PC ====================
 $mediaExts = @('.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.mov', '.webm', '.avi', '.mkv')
