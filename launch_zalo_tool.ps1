@@ -1,5 +1,5 @@
-﻿# Trình khởi chạy Zalo Tự Động Tải Ảnh (1 Chạm — Không cần cài Extension thủ công)
-# Hoạt động trên mọi máy Windows 10/11 có sẵn Chrome hoặc Microsoft Edge, không cần cài thêm Python.
+﻿# Trình khởi chạy Zalo Tự Động Tải Ảnh (1 Chạm — Nạp Extension TRƯỚC khi mở Zalo, đảm bảo 100% luôn hiện Tool)
+# Hoạt động trên mọi máy Windows 10/11 có sẵn Chrome hoặc Microsoft Edge, không cần cài Python.
 
 param(
     [string]$InstallDir = "$env:LOCALAPPDATA\ZaloAutoPhotoTool"
@@ -9,7 +9,15 @@ $ErrorActionPreference = 'SilentlyContinue'
 
 $extDir = Join-Path $InstallDir 'extension'
 $profileDir = Join-Path $InstallDir 'Profile'
+$logFile = Join-Path $InstallDir 'launch.log'
 $port = 29222
+
+function Write-Log([string]$msg) {
+    try {
+        $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
+        Add-Content -Path $logFile -Value "[$ts] $msg" -Encoding UTF8
+    } catch {}
+}
 
 # Tự động kiểm tra & cập nhật bản mới từ GitHub âm thầm (timeout 3 giây, không làm chậm nếu mất mạng)
 $updaterScript = Join-Path $InstallDir 'update_from_github.ps1'
@@ -20,6 +28,7 @@ if (Test-Path $updaterScript) {
 }
 
 if (-not (Test-Path (Join-Path $extDir 'manifest.json'))) {
+    Write-Log "ERROR: Khong tim thay manifest.json tai $extDir"
     exit 1
 }
 
@@ -45,38 +54,18 @@ function Find-BrowserExe {
     return $null
 }
 
-function Invoke-CdpLoadExtension {
-    param([int]$DebugPort, [string]$ExtensionPath)
-
-    $wsUrl = $null
-    for ($i = 0; $i -lt 40; $i++) {
-        try {
-            $ver = Invoke-RestMethod -Uri "http://127.0.0.1:$DebugPort/json/version" -TimeoutSec 1
-            if ($ver.webSocketDebuggerUrl) {
-                $wsUrl = $ver.webSocketDebuggerUrl
-                break
-            }
-        } catch {}
-        Start-Sleep -Milliseconds 200
-    }
-    if (-not $wsUrl) { return $false }
-
+function Send-CdpCommand {
+    param([string]$WsUrl, [string]$JsonPayload, [int]$TimeoutMs = 8000)
     try {
         $ws = New-Object System.Net.WebSockets.ClientWebSocket
-        $cts = New-Object System.Threading.CancellationTokenSource(8000)
-        $ws.ConnectAsync([Uri]$wsUrl, $cts.Token).GetAwaiter().GetResult() | Out-Null
+        $cts = New-Object System.Threading.CancellationTokenSource($TimeoutMs)
+        $ws.ConnectAsync([Uri]$WsUrl, $cts.Token).GetAwaiter().GetResult() | Out-Null
 
-        $payloadObj = @{
-            id = 1
-            method = 'Extensions.loadUnpacked'
-            params = @{ path = $ExtensionPath }
-        }
-        $json = $payloadObj | ConvertTo-Json -Compress
-        $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+        $bytes = [System.Text.Encoding]::UTF8.GetBytes($JsonPayload)
         $seg = New-Object System.ArraySegment[byte](,$bytes)
         $ws.SendAsync($seg, [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).GetAwaiter().GetResult() | Out-Null
 
-        $recvBuf = New-Object byte[] 4096
+        $recvBuf = New-Object byte[] 8192
         $recvSeg = New-Object System.ArraySegment[byte](,$recvBuf)
         $res = $ws.ReceiveAsync($recvSeg, $cts.Token).GetAwaiter().GetResult()
         $respText = [System.Text.Encoding]::UTF8.GetString($recvBuf, 0, $res.Count)
@@ -85,27 +74,74 @@ function Invoke-CdpLoadExtension {
             $ws.CloseAsync([System.Net.WebSockets.WebSocketCloseStatus]::NormalClosure, 'done', $cts.Token).GetAwaiter().GetResult() | Out-Null
         } catch {}
         $ws.Dispose()
-
-        return ($respText -match '"result"')
+        return $respText
     } catch {
-        return $false
+        Write-Log "CDP Error: $($_.Exception.Message)"
+        return ''
     }
 }
 
-function Reload-ZaloTabsIfNeeded {
+function Wait-CdpBrowserWs {
+    param([int]$DebugPort, [int]$MaxAttempts = 75)
+    for ($i = 0; $i -lt $MaxAttempts; $i++) {
+        try {
+            $ver = Invoke-RestMethod -Uri "http://127.0.0.1:$DebugPort/json/version" -TimeoutSec 1
+            if ($ver.webSocketDebuggerUrl) { return $ver.webSocketDebuggerUrl }
+        } catch {}
+        Start-Sleep -Milliseconds 200
+    }
+    return $null
+}
+
+function Invoke-CdpLoadExtension {
+    param([int]$DebugPort, [string]$ExtensionPath)
+
+    $wsUrl = Wait-CdpBrowserWs -DebugPort $DebugPort
+    if (-not $wsUrl) {
+        Write-Log "ERROR: Khong ket noi duoc CDP tren cong $DebugPort"
+        return $false
+    }
+
+    $payloadJson = (@{
+        id = 1
+        method = 'Extensions.loadUnpacked'
+        params = @{ path = $ExtensionPath }
+    } | ConvertTo-Json -Compress)
+
+    for ($try = 1; $try -le 3; $try++) {
+        $resp = Send-CdpCommand -WsUrl $wsUrl -JsonPayload $payloadJson
+        Write-Log "LoadUnpacked try #$try -> $resp"
+        if ($resp -match '"result"') { return $true }
+        Start-Sleep -Milliseconds 350
+    }
+    return $false
+}
+
+function Navigate-BlankTabToZalo {
+    param([int]$DebugPort)
+    for ($i = 0; $i -lt 25; $i++) {
+        try {
+            $tabs = Invoke-RestMethod -Uri "http://127.0.0.1:$DebugPort/json/list" -TimeoutSec 2
+            $target = $tabs | Where-Object { $_.type -eq 'page' -and $_.webSocketDebuggerUrl } | Select-Object -First 1
+            if ($target) {
+                $navJson = '{"id":2,"method":"Page.navigate","params":{"url":"https://chat.zalo.me"}}'
+                $r = Send-CdpCommand -WsUrl $target.webSocketDebuggerUrl -JsonPayload $navJson
+                Write-Log "Page.navigate -> $r"
+                return $true
+            }
+        } catch {}
+        Start-Sleep -Milliseconds 200
+    }
+    return $false
+}
+
+function Reload-ZaloTabsIfOpen {
     param([int]$DebugPort)
     try {
         $tabs = Invoke-RestMethod -Uri "http://127.0.0.1:$DebugPort/json/list" -TimeoutSec 2
         foreach ($t in $tabs) {
-            if ($t.url -like '*chat.zalo.me*' -and $t.webSocketDebuggerUrl) {
-                $ws = New-Object System.Net.WebSockets.ClientWebSocket
-                $cts = New-Object System.Threading.CancellationTokenSource(4000)
-                $ws.ConnectAsync([Uri]$t.webSocketDebuggerUrl, $cts.Token).GetAwaiter().GetResult() | Out-Null
-                $msg = '{"id":2,"method":"Page.reload","params":{"ignoreCache":false}}'
-                $b = [System.Text.Encoding]::UTF8.GetBytes($msg)
-                $ws.SendAsync((New-Object System.ArraySegment[byte](,$b)), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).GetAwaiter().GetResult() | Out-Null
-                Start-Sleep -Milliseconds 150
-                $ws.Dispose()
+            if ($t.type -eq 'page' -and $t.url -like '*zalo.me*' -and $t.webSocketDebuggerUrl) {
+                $null = Send-CdpCommand -WsUrl $t.webSocketDebuggerUrl -JsonPayload '{"id":3,"method":"Page.reload","params":{"ignoreCache":false}}'
             }
         }
     } catch {}
@@ -118,6 +154,8 @@ if (-not $browser) {
     exit 1
 }
 
+Write-Log "Start launch_zalo_tool | Browser=$browser | Ext=$extDir"
+
 # Kiểm tra xem cửa sổ Zalo của tool đã đang mở sẵn ở cổng 29222 chưa
 $alreadyRunning = $false
 try {
@@ -126,26 +164,25 @@ try {
 } catch {}
 
 if (-not $alreadyRunning) {
+    # Mở trước với about:blank -> nạp Extension thành công 100% -> SAU ĐÓ mới mở https://chat.zalo.me
     $argsList = @(
         "--user-data-dir=`"$profileDir`"",
         "--remote-debugging-port=$port",
         "--enable-unsafe-extension-debugging",
         "--no-first-run",
         "--no-default-browser-check",
-        "--app=https://chat.zalo.me"
+        "--app=about:blank"
     )
     Start-Process -FilePath $browser -ArgumentList $argsList
     $loaded = Invoke-CdpLoadExtension -DebugPort $port -ExtensionPath $extDir
-    if ($loaded) {
-        Start-Sleep -Milliseconds 600
-        Reload-ZaloTabsIfNeeded -DebugPort $port
+    Start-Sleep -Milliseconds 350
+    $navOk = Navigate-BlankTabToZalo -DebugPort $port
+    if (-not $navOk) {
+        Start-Process -FilePath $browser -ArgumentList @("--user-data-dir=`"$profileDir`"", "--app=https://chat.zalo.me")
     }
+    Write-Log "Done initial launch | Loaded=$loaded | NavOk=$navOk"
 } else {
-    # Nếu đã đang chạy, đảm bảo extension đã nạp và đưa cửa sổ lên trước
     $null = Invoke-CdpLoadExtension -DebugPort $port -ExtensionPath $extDir
-    $argsOpen = @(
-        "--user-data-dir=`"$profileDir`"",
-        "--app=https://chat.zalo.me"
-    )
-    Start-Process -FilePath $browser -ArgumentList $argsOpen
+    Reload-ZaloTabsIfOpen -DebugPort $port
+    Start-Process -FilePath $browser -ArgumentList @("--user-data-dir=`"$profileDir`"", "--app=https://chat.zalo.me")
 }

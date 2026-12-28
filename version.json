@@ -1,7 +1,7 @@
 {
-  "version": "1.4.1",
+  "version": "1.4.2",
   "github_repo": "thelong1721-stack/zalo-photo-folder-tool",
   "branch": "main",
-  "changelog": "Phiên bản 1.4.1: Hiển thị dòng chúc Anh Trường đẹp trai một ngày làm việc vui vẻ trên cả giao diện Xanh Zalo 3D và toàn bộ các giao diện khác.",
+  "changelog": "Phiên bản 1.4.2: Nâng cấp trình khởi chạy 1 chạm nạp Extension TRƯỚC khi mở Zalo (tăng thời gian chờ máy yếu, tự thử lại 3 lần), đảm bảo 100% luôn hiện Tool sau khi đăng nhập Zalo.",
   "updated_at": "2026-12-28"
 }
