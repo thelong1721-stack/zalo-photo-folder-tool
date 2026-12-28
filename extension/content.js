@@ -845,8 +845,23 @@
           <span class="zft-header__sub" id="zft-chat-subtitle">Tự lấy tên viết ngay dưới cụm ảnh làm tên thư mục</span>
         </div>
         <div class="zft-header__actions">
+          <button type="button" class="zft-close-btn" id="zft-btn-update" title="Kiểm tra cập nhật từ GitHub & Nạp lại tool">
+            🔄<span class="zft-update-dot" id="zft-update-dot"></span>
+          </button>
           <button type="button" class="zft-close-btn" id="zft-btn-theme" title="Thay đổi giao diện màu sắc">🎨</button>
           <button type="button" class="zft-close-btn" id="zft-btn-close" title="Thu gọn">✕</button>
+        </div>
+      </div>
+
+      <div class="zft-update-bar is-hidden" id="zft-update-bar">
+        <div class="zft-update-bar__row">
+          <strong id="zft-update-title">Đang kiểm tra bản mới từ GitHub...</strong>
+          <button type="button" class="zft-btn" id="zft-btn-update-hide" style="padding:2px 7px;font-size:11px;">Ẩn</button>
+        </div>
+        <div class="zft-update-bar__note" id="zft-update-note"></div>
+        <div class="zft-update-bar__actions">
+          <button type="button" class="zft-btn zft-btn--primary" id="zft-btn-do-update" style="display:none;">⬇️ Tải bản mới (GitHub)</button>
+          <button type="button" class="zft-btn zft-btn--success" id="zft-btn-reload-ext" title="Nạp lại Extension ngay không cần mở chrome://extensions">↻ Nạp lại Tool ngay</button>
         </div>
       </div>
 
@@ -970,8 +985,78 @@
     });
   }
 
+  let lastUpdateInfo = null;
+  let checkedUpdateOnce = false;
+
+  async function runGithubUpdateCheck(showPanel = true) {
+    const bar = document.getElementById('zft-update-bar');
+    const titleEl = document.getElementById('zft-update-title');
+    const noteEl = document.getElementById('zft-update-note');
+    const dlBtn = document.getElementById('zft-btn-do-update');
+    const dot = document.getElementById('zft-update-dot');
+    if (!bar || !titleEl || !noteEl || !dlBtn) return;
+
+    if (showPanel) {
+      bar.classList.remove('is-hidden');
+      titleEl.textContent = '⏳ Đang kiểm tra bản mới trên GitHub...';
+      noteEl.textContent = 'Kho: thelong1721-stack/zalo-photo-folder-tool';
+      dlBtn.style.display = 'none';
+    }
+
+    const res = await sendBgMessage({ type: 'ZFT_CHECK_GITHUB_UPDATE' });
+    lastUpdateInfo = res;
+
+    if (!res || !res.ok) {
+      if (showPanel) {
+        titleEl.textContent = '⚠️ Chưa kiểm tra được GitHub';
+        noteEl.textContent = `Chi tiết: ${(res && res.error) || 'Mất kết nối mạng'}. Anh vẫn có thể bấm "Nạp lại Tool ngay" nếu đã cập nhật file trên máy.`;
+      }
+      return;
+    }
+
+    if (res.hasUpdate) {
+      if (dot) dot.classList.add('is-visible');
+      bar.classList.remove('is-hidden');
+      titleEl.textContent = `🆕 Có bản cập nhật mới: v${res.remoteVersion} (hiện tại v${res.currentVersion})`;
+      noteEl.textContent = res.changelog || 'Bấm "Tải bản mới (GitHub)" để tải gói cập nhật về máy.';
+      dlBtn.style.display = 'inline-flex';
+      dlBtn.textContent = `⬇️ Tải bản v${res.remoteVersion} (GitHub)`;
+    } else {
+      if (dot) dot.classList.remove('is-visible');
+      if (showPanel) {
+        titleEl.textContent = `✅ Đang dùng phiên bản mới nhất (v${res.currentVersion})`;
+        noteEl.textContent = 'Nếu anh vừa cập nhật file mới trên máy, bấm "Nạp lại Tool ngay" để áp dụng tức thì mà không cần vào chrome://extensions.';
+        dlBtn.style.display = 'none';
+      }
+    }
+  }
+
   function bindDrawerEvents() {
     document.getElementById('zft-btn-close').addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('zft-btn-update').addEventListener('click', () => runGithubUpdateCheck(true));
+    document.getElementById('zft-btn-update-hide').addEventListener('click', () => {
+      const bar = document.getElementById('zft-update-bar');
+      if (bar) bar.classList.add('is-hidden');
+    });
+    document.getElementById('zft-btn-do-update').addEventListener('click', async () => {
+      const zipUrl = (lastUpdateInfo && lastUpdateInfo.zipUrl) || 'https://github.com/thelong1721-stack/zalo-photo-folder-tool/archive/refs/heads/main.zip';
+      const ver = (lastUpdateInfo && lastUpdateInfo.remoteVersion) || 'moi';
+      const noteEl = document.getElementById('zft-update-note');
+      if (noteEl) noteEl.textContent = `⬇️ Đang tải gói v${ver} từ GitHub vào thư mục Downloads... Sau khi tải xong, giải nén và chạy CAI_DAT_1_CHAM.bat (hoặc chạy CAP_NHAT_GITHUB.bat).`;
+      await sendBgMessage({
+        type: 'ZFT_CHROME_DOWNLOAD',
+        url: zipUrl,
+        filename: `Zalo_Tai_Anh_v${ver}.zip`
+      });
+    });
+    document.getElementById('zft-btn-reload-ext').addEventListener('click', async () => {
+      const titleEl = document.getElementById('zft-update-title');
+      if (titleEl) titleEl.textContent = '🔄 Đang nạp lại Extension & tải lại Zalo...';
+      await sendBgMessage({ type: 'ZFT_RELOAD_EXTENSION' });
+      setTimeout(() => {
+        window.location.reload();
+      }, 950);
+    });
     document.getElementById('zft-btn-theme').addEventListener('click', () => {
       const bar = document.getElementById('zft-theme-bar');
       if (bar) bar.classList.toggle('is-hidden');
@@ -1128,6 +1213,10 @@
     if (state.isOpen) {
       scanVisibleMessages(false);
       renderDrawerContent();
+      if (!checkedUpdateOnce) {
+        checkedUpdateOnce = true;
+        runGithubUpdateCheck(false);
+      }
     }
   }
 

@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "github_repo": "thelong1721-stack/zalo-photo-folder-tool",
   "branch": "main",
-  "changelog": "Phiên bản 1.1.0: Thêm mục thay đổi 5 giao diện màu sắc (Xanh Zalo, Dark Mode Tối, Xanh Ngọc, Tím Hiện Đại, Cam Năng Động) cho cả Zalo Web & Zalo PC.",
+  "changelog": "Phiên bản 1.2.0: Thêm nút Kiểm tra & Cập nhật GitHub + Nạp lại Tool 1 chạm ngay trên thanh tiêu đề bảng tool.",
   "updated_at": "2026-12-28"
 }

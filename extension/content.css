@@ -277,6 +277,61 @@ html.zft-silent-viewer [role="dialog"] {
   gap: 6px;
 }
 
+.zft-close-btn {
+  position: relative;
+}
+
+.zft-update-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  border: 1.5px solid #ffffff;
+  display: none;
+}
+
+.zft-update-dot.is-visible {
+  display: block;
+}
+
+.zft-update-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--zft-blue-soft);
+  border-bottom: 1px solid var(--zft-border);
+  font-size: 12px;
+  color: var(--zft-text);
+}
+
+.zft-update-bar.is-hidden {
+  display: none;
+}
+
+.zft-update-bar__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zft-update-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.zft-update-bar__note {
+  font-size: 11px;
+  color: var(--zft-text-sub);
+  line-height: 1.35;
+}
+
 .zft-theme-bar {
   display: flex;
   align-items: center;

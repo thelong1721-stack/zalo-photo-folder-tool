@@ -217,8 +217,73 @@ async function fetchBestHttpMedia(urls, expectedType = 'image') {
   };
 }
 
+const GITHUB_REPO = 'thelong1721-stack/zalo-photo-folder-tool';
+const GITHUB_BRANCH = 'main';
+
+function compareSemVer(a, b) {
+  const pa = String(a || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '0').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const va = pa[i] || 0;
+    const vb = pb[i] || 0;
+    if (va > vb) return 1;
+    if (va < vb) return -1;
+  }
+  return 0;
+}
+
+async function checkGithubUpdate() {
+  const currentVersion = (chrome.runtime.getManifest && chrome.runtime.getManifest().version) || '1.0.0';
+  const url = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/version.json?t=${Date.now()}`;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) {
+      return { ok: false, currentVersion, error: `HTTP ${res.status}` };
+    }
+    const data = await res.json();
+    const remoteVersion = String(data.version || currentVersion).trim();
+    const hasUpdate = compareSemVer(remoteVersion, currentVersion) > 0;
+    return {
+      ok: true,
+      currentVersion,
+      remoteVersion,
+      hasUpdate,
+      changelog: data.changelog || '',
+      zipUrl: `https://github.com/${GITHUB_REPO}/archive/refs/heads/${GITHUB_BRANCH}.zip`,
+      repoUrl: `https://github.com/${GITHUB_REPO}`
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      currentVersion,
+      error: err && err.message ? err.message : String(err)
+    };
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return false;
+
+  if (msg.type === 'ZFT_CHECK_GITHUB_UPDATE') {
+    checkGithubUpdate()
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }));
+    return true;
+  }
+
+  if (msg.type === 'ZFT_RELOAD_EXTENSION') {
+    sendResponse({ ok: true });
+    setTimeout(() => {
+      try {
+        chrome.runtime.reload();
+      } catch (_) {}
+    }, 180);
+    return true;
+  }
 
   if (msg.type === 'ZFT_FETCH_HTTP_IMAGE' || msg.type === 'ZFT_FETCH_HTTP_MEDIA') {
     const expectedType = msg.mediaType === 'video' ? 'video' : 'image';
